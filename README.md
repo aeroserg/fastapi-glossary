@@ -13,9 +13,14 @@ REST API для глоссария терминов на FastAPI с валида
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+# вариант по умолчанию
 uvicorn app.main:app --reload
+
+# или без uvicorn CLI, с выбором порта/хоста
+python -m app.main --host 0.0.0.0 --port 8010 --reload
+# ENV переменные тоже работают: HOST=0.0.0.0 PORT=8010 python -m app.main
 ```
-Сервис будет доступен на `http://127.0.0.1:8000`. Автодокументация по умолчанию доступна по `/docs` и `/redoc`.
+Сервис будет доступен на `http://127.0.0.1:8000` (или на указанном вами порте). Автодокументация по умолчанию доступна по `/docs` и `/redoc`.
 
 ## Запуск в Docker
 ```bash

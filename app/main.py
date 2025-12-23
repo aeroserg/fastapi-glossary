@@ -1,4 +1,8 @@
 from typing import List
+import argparse
+import os
+
+import uvicorn
 from fastapi import FastAPI, status
 from .schemas import Term, TermCreate, TermUpdate
 from .storage import GlossaryStorage
@@ -31,3 +35,30 @@ def update_existing_term(keyword: str, data: TermUpdate) -> Term:
 @app.delete("/terms/{keyword}", status_code=status.HTTP_204_NO_CONTENT, summary="Удалить термин")
 def remove_term(keyword: str) -> None:
     storage.delete_term(keyword)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run FastAPI glossary locally")
+    parser.add_argument("--host", default=os.getenv("HOST", "127.0.0.1"))
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.getenv("PORT", "8010")),
+        help="Port to bind the HTTP server",
+    )
+    parser.add_argument(
+        "--reload",
+        action="store_true",
+        default=bool(os.getenv("RELOAD", "")),
+        help="Enable autoreload (useful for local dev)",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    uvicorn.run("app.main:app", host=args.host, port=args.port, reload=args.reload)
+
+
+if __name__ == "__main__":
+    main()
